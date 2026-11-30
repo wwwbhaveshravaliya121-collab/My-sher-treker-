@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b63">
+<title>મારો શેર ટ્રેકર</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--navy:#123b63;--blue:#1769aa;--bg:#f3f6fa;--card:#fff;--text:#172536;--muted:#66788a;--green:#13834b;--red:#c43d3d}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Gujarati",sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(120deg,#123b63,#1976b9);color:white;padding:22px 17px 18px}header h1{font-size:23px;margin:0 0 5px}header p{margin:0;font-size:13px;opacity:.9}
+.wrap{max-width:900px;margin:auto;padding:14px}.tabs{display:flex;gap:8px;overflow:auto;margin:0 0 14px}.tab{border:0;border-radius:20px;padding:9px 15px;background:#e2eaf2;color:var(--navy);font-weight:650;white-space:nowrap}.tab.active{background:var(--navy);color:white}
+.panel{display:none}.panel.active{display:block}.card{background:var(--card);border-radius:15px;padding:15px;margin-bottom:13px;box-shadow:0 2px 10px #17324d0c}
+h2{font-size:17px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}.field input,.field select{width:100%;padding:11px;border:1px solid #d8e0e8;border-radius:9px;background:white;font:inherit;font-size:14px}
+button.primary{background:var(--blue);color:white;border:0;border-radius:9px;padding:11px 15px;font-weight:700;margin-top:10px}button.light{background:#edf3f8;color:var(--navy);border:0;border-radius:8px;padding:8px 10px;font-weight:650}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center}.stock{border-top:1px solid #edf0f4;padding:12px 0}.stock:first-child{border-top:0}.name{font-weight:750}.sub{font-size:12px;color:var(--muted);margin-top:3px}.price{font-weight:750;text-align:right}.positive{color:var(--green)}.negative{color:var(--red)}.badge{font-size:11px;border-radius:6px;padding:3px 7px;background:#e9f1f8;color:#245578}
+.small{font-size:12px;color:var(--muted);line-height:1.55}.empty{text-align:center;color:var(--muted);padding:22px 5px}.actions{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric{background:#f4f8fb;border-radius:10px;padding:10px}.metric b{display:block;font-size:17px}.metric span{font-size:11px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
+@media(max-width:480px){.grid{grid-template-columns:1fr 1fr}.summary{grid-template-columns:1fr 1fr}.wrap{padding:11px}}
+</style>
+</head>
+<body>
+<header><h1>📈 મારો શેર ટ્રેકર</h1><p>NSE અને BSE • તમારી વોચલિસ્ટ અને પોર્ટફોલિયો</p></header>
+<div class="wrap">
+<nav class="tabs">
+<button class="tab active" data-tab="watch">વોચલિસ્ટ</button><button class="tab" data-tab="portfolio">પોર્ટફોલિયો</button><button class="tab" data-tab="add">શેર ઉમેરો</button><button class="tab" data-tab="about">માહિતી</button>
+</nav>
+<section id="watch" class="panel active">
+<div class="card"><div class="summary"><div class="metric"><b id="count">0</b><span>કુલ શેર</span></div><div class="metric"><b id="watchvalue">₹0</b><span>વોચલિસ્ટ મૂલ્ય*</span></div><div class="metric"><b id="volcount">0</b><span>વોલ્યુમ નોંધાયેલ</span></div></div><p class="small">* માત્ર દાખલ કરેલા ભાવના આધારે. આ સંસ્કરણમાં ભાવ/વોલ્યુમ મેન્યુઅલી અપડેટ થાય છે.</p></div>
+<div class="card"><h2>મારી વોચલિસ્ટ</h2><div id="watchlist"></div></div>
+</section>
+<section id="portfolio" class="panel">
+<div class="card"><h2>પોર્ટફોલિયો સારાંશ</h2><div class="summary"><div class="metric"><b id="invested">₹0</b><span>ખરીદી મૂલ્ય</span></div><div class="metric"><b id="current">₹0</b><span>હાલનું મૂલ્ય</span></div><div class="metric"><b id="pnl">₹0</b><span>નફો / નુકસાન</span></div></div></div>
+<div class="card"><h2>મારી ખરીદી</h2><div id="holdings"></div></div>
+</section>
+<section id="add" class="panel">
+<div class="card"><h2>નવો શેર ઉમેરો / ભાવ અપડેટ કરો</h2>
+<div class="grid">
+<div class="field"><label>કંપની / શેરનું નામ</label><input id="name" placeholder="જેમ કે Reliance"></div>
+<div class="field"><label>સિમ્બોલ</label><input id="symbol" placeholder="જેમ કે RELIANCE"></div>
+<div class="field"><label>એક્સચેન્જ</label><select id="exchange"><option>NSE</option><option>BSE</option></select></div>
+<div class="field"><label>હાલનો ભાવ (₹)</label><input id="priceInput" type="number" min="0" step="0.01" placeholder="0.00"></div>
+<div class="field"><label>આજનું વોલ્યુમ</label><input id="volumeInput" type="number" min="0" step="1" placeholder="0"></div>
+<div class="field"><label>ખરીદીનો ભાવ (₹) — વૈકલ્પિક</label><input id="buyInput" type="number" min="0" step="0.01" placeholder="0.00"></div>
+<div class="field"><label>શેરની સંખ્યા — વૈકલ્પિક</label><input id="qtyInput" type="number" min="0" step="1" placeholder="0"></div>
+<div class="field"><label>ટાર્ગેટ (₹) — વૈકલ્પિક</label><input id="targetInput" type="number" min="0" step="0.01" placeholder="0.00"></div>
+<div class="field"><label>સ્ટોપલોસ (₹) — વૈકલ્પિક</label><input id="slInput" type="number" min="0" step="0.01" placeholder="0.00"></div>
+</div><button class="primary" id="save">શેર સેવ કરો</button><p class="small">સિમ્બોલ NSE/BSE પ્રમાણે દાખલ કરો. એક જ શેરનું ભાવ/વોલ્યુમ ફરી દાખલ કરશો તો જૂની નોંધ અપડેટ થશે.</p>
+</div>
+<div class="card"><button class="light" id="export">CSV ડાઉનલોડ કરો</button> <button class="light" id="clear">બધો ડેટા કાઢી નાખો</button></div>
+</section>
+<section id="about" class="panel">
+<div class="card"><h2>એપ વિશે</h2><p class="small">આ પ્રારંભિક વ્યક્તિગત ટ્રેકર છે. ડેટા આ ડિવાઇસના બ્રાઉઝરમાં સેવ થાય છે. આ આવૃત્તિમાં NSE/BSE ના લાઇવ ભાવ આપમેળે મળતા નથી; ભાવ અને વોલ્યુમ તમે દાખલ/અપડેટ કરો છો.</p><p class="small">ફ્રી માર્કેટ ડેટા સ્રોતો ક્યારેક વિલંબિત હોય છે, ઍક્સેસ મર્યાદિત હોઈ શકે છે અને સતત NSE/BSE વોલ્યુમની ખાતરી આપતા નથી. વિશ્વસનીય ઓટો-અપડેટ માટે અલગ ડેટા પ્રદાતા અને સર્વર જોડવાની જરૂર પડશે.</p><p class="small">આ એપ રોકાણ સલાહ આપતી નથી. શેરબજારમાં જોખમ છે.</p></div>
+</section>
+<footer>તમારો ડેટા તમારા ફોનમાં જ રહે છે • નિયમિત બેકઅપ માટે CSV ડાઉનલોડ કરો</footer>
+</div>
+<script>
+const key='guj_stock_tracker_v1';let stocks=JSON.parse(localStorage.getItem(key)||'[]');
+const fmt=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const num=id=>Number(document.getElementById(id).value||0);
+function saveData(){localStorage.setItem(key,JSON.stringify(stocks));render()}
+function render(){
+ const list=document.getElementById('watchlist'),holds=document.getElementById('holdings');list.innerHTML='';holds.innerHTML='';
+ let invested=0,current=0,vol=0;
+ stocks.forEach((s,i)=>{
+  const value=s.price*s.qty; invested+=s.buy*s.qty;current+=value;if(s.volume)vol++;
+  const change=s.buy&&s.price?((s.price-s.buy)/s.buy*100):0;
+  const el=document.createElement('div');el.className='stock';
+  el.innerHTML=`<div class="row"><div><div class="name">${esc(s.name)} <span class="badge">${esc(s.exchange)}:${esc(s.symbol)}</span></div><div class="sub">વોલ્યુમ: ${Number(s.volume||0).toLocaleString('en-IN')} • અપડેટ: ${esc(s.updated||'—')}</div></div><div class="price">${fmt(s.price)}<div class="sub ${change>=0?'positive':'negative'}">${s.buy?'ખરીદીથી '+change.toFixed(2)+'%':''}</div></div></div><div class="actions"><button class="light" onclick="editStock(${i})">ભાવ અપડેટ</button><button class="light" onclick="removeStock(${i})">કાઢો</button></div>`;
+  list.appendChild(el);
+  if(s.qty>0){const h=el.cloneNode(true);h.querySelector('.actions').remove();h.querySelector('.sub').textContent=`${s.qty} શેર • ખરીદી ${fmt(s.buy)} • હાલનું ${fmt(value)}`;holds.appendChild(h)}
+ });
+ if(!stocks.length){list.innerHTML='<div class="empty">હજુ કોઈ શેર ઉમેર્યો નથી. “શેર ઉમેરો” માંથી શરૂઆત કરો.</div>';holds.innerHTML='<div class="empty">ખરીદીની વિગતો ઉમેરશો તો અહીં દેખાશે.</div>'}
+ document.getElementById('count').textContent=stocks.length;document.getElementById('watchvalue').textContent=fmt(stocks.reduce((a,s)=>a+s.price,0));document.getElementById('volcount').textContent=vol;
+ document.getElementById('invested').textContent=fmt(invested);document.getElementById('current').textContent=fmt(current);
+ const p=current-invested,pe=document.getElementById('pnl');pe.textContent=fmt(p);pe.className=p>=0?'positive':'negative';
+}
+function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active')});
+document.getElementById('save').onclick=()=>{
+ const symbol=document.getElementById('symbol').value.trim().toUpperCase(),name=document.getElementById('name').value.trim();
+ if(!symbol||!name){alert('કંપનીનું નામ અને સિમ્બોલ લખો.');return}
+ const exchange=document.getElementById('exchange').value;let i=stocks.findIndex(s=>s.symbol===symbol&&s.exchange===exchange);
+ const obj={name,symbol,exchange,price:num('priceInput'),volume:num('volumeInput'),buy:num('buyInput'),qty:num('qtyInput'),target:num('targetInput'),sl:num('slInput'),updated:new Date().toLocaleDateString('en-IN')};
+ if(i>=0)stocks[i]={...stocks[i],...obj};else stocks.push(obj);
+ saveData();['name','symbol','priceInput','volumeInput','buyInput','qtyInput','targetInput','slInput'].forEach(id=>document.getElementById(id).value='');
+ document.querySelector('[data-tab="watch"]').click();
+};
+window.editStock=i=>{let s=stocks[i],p=prompt(`હાલનો ભાવ દાખલ કરો (${s.name})`,s.price);if(p===null)return;let v=prompt('આજનું વોલ્યુમ દાખલ કરો',s.volume);if(v===null)return;s.price=Number(p)||0;s.volume=Number(v)||0;s.updated=new Date().toLocaleDateString('en-IN');saveData()};
+window.removeStock=i=>{if(confirm('આ શેર કાઢી નાખવો છે?')){stocks.splice(i,1);saveData()}};
+document.getElementById('clear').onclick=()=>{if(confirm('બધો ડેટા કાયમ માટે કાઢી નાખવો છે?')){stocks=[];saveData()}};
+document.getElementById('export').onclick=()=>{let rows=[['Name','Symbol','Exchange','Price','Volume','Buy','Quantity','Target','StopLoss'],...stocks.map(s=>[s.name,s.symbol,s.exchange,s.price,s.volume,s.buy,s.qty,s.target,s.sl])];let csv=rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='my_stock_tracker.csv';a.click();URL.revokeObjectURL(a.href)};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+render();
+</script>
+</body></html>
